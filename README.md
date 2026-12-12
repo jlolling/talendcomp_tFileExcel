@@ -28,7 +28,13 @@ You have to choose in Talend job between the usage of the build-in Excel compone
 ## Documentation
 
 - [Overview of the suite](doc/tFileExcel.md): how the components work together, installation, conventions, memory saving mode, formulas
-- [tFileExcelWorkbookOpen](doc/tFileExcelWorkbookOpen.md), [tFileExcelWorkbookSave](doc/tFileExcelWorkbookSave.md)
-- [tFileExcelSheetList](doc/tFileExcelSheetList.md), [tFileExcelSheetInput](doc/tFileExcelSheetInput.md), [tFileExcelSheetInputUnpivot](doc/tFileExcelSheetInputUnpivot.md), [tFileExcelSheetOutput](doc/tFileExcelSheetOutput.md)
-- [tFileExcelReferencedCellInput](doc/tFileExcelReferencedCellInput.md), [tFileExcelReferencedCellOutput](doc/tFileExcelReferencedCellOutput.md)
-- [tFileExcelNamedCellInput](doc/tFileExcelNamedCellInput.md), [tFileExcelNamedCellOutput](doc/tFileExcelNamedCellOutput.md)
+- [tFileExcelWorkbookOpen](doc/tFileExcelWorkbookOpen.md), 
+- [tFileExcelWorkbookSave](doc/tFileExcelWorkbookSave.md)
+- [tFileExcelSheetList](doc/tFileExcelSheetList.md),
+- [tFileExcelSheetInput](doc/tFileExcelSheetInput.md),
+- [tFileExcelSheetInputUnpivot](doc/tFileExcelSheetInputUnpivot.md),
+- [tFileExcelSheetOutput](doc/tFileExcelSheetOutput.md)
+- [tFileExcelReferencedCellInput](doc/tFileExcelReferencedCellInput.md),
+- [tFileExcelReferencedCellOutput](doc/tFileExcelReferencedCellOutput.md)
+- [tFileExcelNamedCellInput](doc/tFileExcelNamedCellInput.md),
+- [tFileExcelNamedCellOutput](doc/tFileExcelNamedCellOutput.md)
