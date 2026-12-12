@@ -63,7 +63,9 @@
 			if (cellExists == false && Boolean.TRUE.equals(<%=conn.getName()%>.<%=colIgnoreMissingCell%>) == false) {
 				throw new Exception("Cell with name:" + <%=conn.getName()%>.<%=colName%> + " is missing!");
 			}
-		    nb_cells_<%=cid%>++;
+			if (cellExists) {
+			    nb_cells_<%=cid%>++;
+			}
 	    } catch (Exception e) {
 	    	<%=cid%>.error("Write flow failed:" + e.getMessage(), e);
 	    	globalMap.put("<%=cid%>_ERROR_MESSAGE", "Write flow failed:" + e.getMessage());

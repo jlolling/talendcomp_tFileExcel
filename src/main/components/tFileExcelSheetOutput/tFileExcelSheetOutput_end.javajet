@@ -14,6 +14,12 @@
     boolean reuseCF = "true".equals(ElementParameterParser.getValue(node, "__REUSE_CF__"));
     boolean extendTables = "true".equals(ElementParameterParser.getValue(node, "__EXTEND_TABLE_CELL_RANGE__"));
     boolean extendDataValidations = "true".equals(ElementParameterParser.getValue(node, "__EXTEND_DATA_VALIDATIONS__"));
+    // these options are hidden in column mode and must not have an effect there
+    if ("true".equals(ElementParameterParser.getValue(node, "__WRITE_IN_COLUMNS__"))) {
+        reuseCF = false;
+        extendTables = false;
+        extendDataValidations = false;
+    }
 %>
 <%  if (removeLastEmptyRows) { %>
 	 <%=cid%>.deleteFollowingRows();

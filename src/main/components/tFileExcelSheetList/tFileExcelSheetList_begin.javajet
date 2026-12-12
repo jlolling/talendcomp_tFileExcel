@@ -28,7 +28,8 @@
 	}
 	boolean allSheets = "true".equals(ElementParameterParser.getValue(node, "__ALL_SHEETS__"));
 	List<Map<String, String>> sheetSelection = (List<Map<String,String>>) ElementParameterParser.getObjectValue(node, "__SHEET_FILTERS__");
-	if (sheetSelection == null) {
+	if (sheetSelection == null || allSheets) {
+		// with All Sheets the (hidden) filters must not be used
 		// create dummy
 		sheetSelection = new ArrayList<Map<String, String>>();
 	}
@@ -88,4 +89,3 @@
 		<%=outgoingConnName%>.SHEET_NAME = <%=cid%>_sheetName;
 		<%=outgoingConnName%>.SHEET_ROW_COUNT = <%=cid%>_countRows;
 <%  } %>
-        nb_line_<%=cid%>++;

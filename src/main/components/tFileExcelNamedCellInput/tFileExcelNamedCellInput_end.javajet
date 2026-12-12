@@ -14,6 +14,6 @@
 %>
 		nb_cells_<%=cid%>++;
 	}
-	globalMap.put("NB_CELLS_<%=cid%>", nb_cells_<%=cid%>);
+	globalMap.put("<%=cid%>_NB_CELLS", nb_cells_<%=cid%>);
 
     
