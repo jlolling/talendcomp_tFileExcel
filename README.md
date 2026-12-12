@@ -25,6 +25,10 @@ These components can be get from the Release section here on Github: [Download](
 These Componentes usually does not work together with the build-in Excel-components because the build-in Excel-components uses outdated libraries.
 You have to choose in Talend job between the usage of the build-in Excel components or the these custome Excel components.
 
-[Documentation for the input components](https://github.com/jlolling/talendcomp_tFileExcel/blob/master/doc/tFileExcelSheetInput.pdf)
+## Documentation
 
-[Documentation for the output components](https://github.com/jlolling/talendcomp_tFileExcel/blob/master/doc/tFileExcelSheetOutput.pdf)
+- [Overview of the suite](doc/tFileExcel.md): how the components work together, installation, conventions, memory saving mode, formulas
+- [tFileExcelWorkbookOpen](doc/tFileExcelWorkbookOpen.md), [tFileExcelWorkbookSave](doc/tFileExcelWorkbookSave.md)
+- [tFileExcelSheetList](doc/tFileExcelSheetList.md), [tFileExcelSheetInput](doc/tFileExcelSheetInput.md), [tFileExcelSheetInputUnpivot](doc/tFileExcelSheetInputUnpivot.md), [tFileExcelSheetOutput](doc/tFileExcelSheetOutput.md)
+- [tFileExcelReferencedCellInput](doc/tFileExcelReferencedCellInput.md), [tFileExcelReferencedCellOutput](doc/tFileExcelReferencedCellOutput.md)
+- [tFileExcelNamedCellInput](doc/tFileExcelNamedCellInput.md), [tFileExcelNamedCellOutput](doc/tFileExcelNamedCellOutput.md)

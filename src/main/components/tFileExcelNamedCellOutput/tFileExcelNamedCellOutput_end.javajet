@@ -30,13 +30,15 @@
 				throw new Exception("Cell with name:" + <%=name%> + " is missing!");
 			}
 <%          } %>
+			if (cellExists) {
+				nb_cells_<%=cid%>++;
+			}
 	    } catch (Exception e) {
 	    	globalMap.put("<%=cid%>_ERROR_MESSAGE", "Write value for cell:" + <%=name%> + " failed:" + e.getMessage());
 	    	throw e;
 	    }
 <%			if (doNotWriteNull) { %>
 	}
-    nb_cells_<%=cid%>++;
 <%          } %>
 <%      } %>
 <%  } %>

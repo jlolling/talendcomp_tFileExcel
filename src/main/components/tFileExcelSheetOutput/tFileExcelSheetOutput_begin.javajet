@@ -82,6 +82,9 @@
 	 String reuseFirstRowHeight = ElementParameterParser.getValue(node, "__REUSE_FIRST_ROW_HEIGHT__");
 	 String reuseStylesForAllCells = ElementParameterParser.getValue(node, "__REUSE_STYLES_FOR_ALL__");
 	 boolean writeColumns = "true".equals(ElementParameterParser.getValue(node, "__WRITE_IN_COLUMNS__"));
+	 // the style reuse options are hidden in column mode and must not have an effect there
+	 if (writeColumns) reuseStyleFromFirstWrittenRow = false;
+	 if (reuseStyleFromFirstWrittenRow == false) reuseStylesForAllCells = "false";
 	 String groupColumns = ElementParameterParser.getValue(node, "__GROUP_COLS__");
 	 if (writeColumns) appendRows = false;
 %>

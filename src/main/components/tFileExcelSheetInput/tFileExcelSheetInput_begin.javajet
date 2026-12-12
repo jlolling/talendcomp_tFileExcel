@@ -318,12 +318,11 @@
 			break;
 		}
 <%  } %>
-       	nb_line_<%=cid%>++;
 <%  if (stopAtEmptyRow || skipEmptyRows) { %>
 		if (<%=cid%>_helper.hasCurrentRowValues() == false) {
 <%      if (stopAtEmptyRow) { %>
             // stop at empty row
-			<%=cid%>.info("Stop at empty row: " + nb_line_<%=cid%>);
+			<%=cid%>.info("Stop at empty row: " + (<%=cid%>.getCurrentRowIndex() + 1));
 			break;
 <%		} else if (skipEmptyRows) { %>
 			// skip empty row
@@ -331,6 +330,7 @@
 <%      } %>
 		}
 <%  } %>
+       	nb_line_<%=cid%>++;
 <%  if (conn != null) { %>
     	<%=conn.getName()%> = new <%=conn.getName()%>Struct(); // to avoid cell value reusing in errors
     	try {

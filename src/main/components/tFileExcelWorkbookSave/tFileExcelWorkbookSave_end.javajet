@@ -16,6 +16,8 @@
     boolean evaluateFomulas = "true".equals(ElementParameterParser.getValue(node, "__EVALUATE_ALL_FORMULAS__"));
     boolean createDirs = "true".equals(ElementParameterParser.getValue(node, "__CREATE_DIRS__"));
     boolean encrypt = "true".equals(ElementParameterParser.getValue(node, "__ENCRYPT_FILE__"));
+    boolean optimizeStyles = "true".equals(ElementParameterParser.getValue(node, "__OPTIMZE_HSSF_WB_STYLES__"));
+    boolean optimizeFonts = "true".equals(ElementParameterParser.getValue(node, "__OPTIMZE_HSSF_WB_FONTS__"));
     String password = ElementParameterParser.getValue(node, "__PASSWORD__");
 %>
 	de.jlo.talendcomp.excel.SpreadsheetFile <%=cid%> = new de.jlo.talendcomp.excel.SpreadsheetFile();
@@ -32,6 +34,14 @@
     <%=cid%>.deleteSheet(<%=name%>);
 <%		}
 	} %>
+<%  if (optimizeStyles) { %>
+	// remove unused cell styles (only for xls)
+	<%=cid%>.optimizeHSSFWorkbookStyles();
+<%  } %>
+<%  if (optimizeFonts) { %>
+	// remove unused fonts (only for xls)
+	<%=cid%>.optimizeHSSFWorkbookFonts();
+<%  } %>
     // persist workbook
 	try {
 		<%=cid%>.setOutputFile(<%=file%>);
