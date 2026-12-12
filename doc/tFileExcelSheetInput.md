@@ -2,7 +2,7 @@
 
 Reads a sheet of a workbook of the [tFileExcel suite](tFileExcel.md) row by row. The columns can be read consecutively, at individual positions with gaps, or found by their name in a header line.
 
-> **Applies to:** component version 13.10 (`pom.xml`), code state December 2026.
+> **Applies to:** component version 14.0 (`pom.xml`), code state December 2026.
 > The column *Input* of the tables is explained in [Parameter input kinds](tFileExcel.md#parameter-input-kinds).
 
 ## Contents
@@ -175,7 +175,7 @@ A sheet is written with formulas by tFileExcelSheetOutput and read again by tFil
 - *Default date format* is only used for the cached result of a formula that cannot be evaluated, not for normal date cells read into String columns (those use the Excel display format).
 - *Read cell comment* and *Read cell style as CSS String* only work for String columns.
 - *Name in Header* is converted to lower case before it is used, also as regular expression. Upper case escapes therefore change their meaning (`\S`, `\D`, `\W` become `\s`, `\d`, `\w`); use character classes like `[^ ]` instead.
-- In memory saving mode only the rows still held in memory can be read.
+- In memory saving mode the rows of the template file can be read, but not the rows written by the job that were already flushed to disk.
 
 ## Troubleshooting
 

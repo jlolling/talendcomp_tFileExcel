@@ -41,7 +41,7 @@ public class SpreadsheetList extends SpreadsheetFile {
 		} else {
 			Sheet sheet = workbook.getSheetAt(sheetIndex);
 			if (sheet != null) {
-				return sheet.getLastRowNum();
+				return getSheetLastRowNum(sheet);
 			} else {
 				return 0;
 			}

@@ -56,7 +56,9 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.util.CellReference;
+import org.apache.poi.xssf.streaming.SXSSFSheet;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 public class SpreadsheetFile {
@@ -531,7 +533,7 @@ public class SpreadsheetFile {
 		if (sheet == null) {
 			throw new IllegalStateException("call initializeSheet before!");
 		}
-		return sheet.getLastRowNum();
+		return getSheetLastRowNum(sheet);
 	}
 	
 	protected boolean writeInExistingCellAllowed() {
@@ -539,9 +541,65 @@ public class SpreadsheetFile {
 	}
 	
 	protected Row getRow(int index) {
-		Row row = sheet.getRow(index);
+		Row row = getSheetRow(sheet, index);
 		if (row == null) {
 			row = sheet.createRow(index);
+		}
+		return row;
+	}
+
+	/**
+	 * Returns the sheet of the template workbook behind a sheet of a streaming workbook (memory saving mode).
+	 * The rows of the template stay in this sheet, the streaming sheet does not know them.
+	 * 
+	 * @param s the sheet
+	 * @return the template sheet or null if the sheet is not a streaming sheet
+	 */
+	public static XSSFSheet getTemplateSheet(Sheet s) {
+		if (s instanceof SXSSFSheet) {
+			XSSFWorkbook templateWorkbook = ((SXSSFSheet) s).getWorkbook().getXSSFWorkbook();
+			if (templateWorkbook != null) {
+				return templateWorkbook.getSheet(s.getSheetName());
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Returns the index of the last row of the sheet. Unlike Sheet.getLastRowNum() this also works for
+	 * streaming sheets (memory saving mode): the rows of the template and the rows already flushed to disk are
+	 * taken into account. POI before 6.0 ignores them and returns -1 in this case.
+	 * 
+	 * @param s the sheet
+	 * @return the 0-based index of the last row or -1 if the sheet has no rows
+	 */
+	public static int getSheetLastRowNum(Sheet s) {
+		int lastRowNum = s.getLastRowNum();
+		if (s instanceof SXSSFSheet) {
+			lastRowNum = Math.max(lastRowNum, ((SXSSFSheet) s).getLastFlushedRowNum());
+			XSSFSheet templateSheet = getTemplateSheet(s);
+			if (templateSheet != null && templateSheet.getPhysicalNumberOfRows() > 0) {
+				lastRowNum = Math.max(lastRowNum, templateSheet.getLastRowNum());
+			}
+		}
+		return lastRowNum;
+	}
+
+	/**
+	 * Returns an existing row. For streaming sheets (memory saving mode) the rows of the template are returned as well,
+	 * which Sheet.getRow() does not do.
+	 * 
+	 * @param s the sheet
+	 * @param rowIndex 0-based row index
+	 * @return the row or null if it does not exist (or was already flushed to disk)
+	 */
+	public static Row getSheetRow(Sheet s, int rowIndex) {
+		Row row = s.getRow(rowIndex);
+		if (row == null) {
+			XSSFSheet templateSheet = getTemplateSheet(s);
+			if (templateSheet != null) {
+				row = templateSheet.getRow(rowIndex);
+			}
 		}
 		return row;
 	}
@@ -744,16 +802,16 @@ public class SpreadsheetFile {
     
     public int getCurrentSheetLastPresentRowIndex() {
     	if (sheet != null) {
-    		return sheet.getLastRowNum();
+    		return getSheetLastRowNum(sheet);
     	} else {
     		return -1;
     	}
     }
 
 	public int detectCurrentSheetLastNoneEmptyRowIndex() {
-		int lastRowNum = sheet.getLastRowNum() + 1;
+		int lastRowNum = getSheetLastRowNum(sheet) + 1;
 		while (lastRowNum > 0) {
-			Row row = sheet.getRow(lastRowNum);
+			Row row = getSheetRow(sheet, lastRowNum);
 			if (row == null || isRowEmpty(row)) {
 				// we found a empty row, step to the previous row
 				lastRowNum = lastRowNum - 1;
@@ -850,7 +908,7 @@ public class SpreadsheetFile {
 	    if (cellsheet == null) {
 	    	return null;
 	    }
-	    Row row = cellsheet.getRow(numRow - 1);
+	    Row row = getSheetRow(cellsheet, numRow - 1);
 	    if (row == null) {
 	    	row = cellsheet.createRow(numRow - 1);
 	    }
@@ -883,7 +941,7 @@ public class SpreadsheetFile {
 		}
 		if (cellsheet != null) {
 			int numRow = cellRef.getRow();
-			Row row = cellsheet.getRow(numRow);
+			Row row = getSheetRow(cellsheet, numRow);
 			if (row == null) {
 				row = cellsheet.createRow(numRow);
 			}
@@ -908,7 +966,7 @@ public class SpreadsheetFile {
 		}
 		for (int i = 0; i < countSheets; i++) {
 			Sheet sheet = workbook.getSheetAt(i);
-			if (sheet.getLastRowNum() == 0) {
+			if (getSheetLastRowNum(sheet) == 0) {
 				return true;
 			}
 		}

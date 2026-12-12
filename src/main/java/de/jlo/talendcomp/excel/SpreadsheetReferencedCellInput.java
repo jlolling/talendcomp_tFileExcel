@@ -88,7 +88,7 @@ public class SpreadsheetReferencedCellInput extends SpreadsheetFile {
 		} else {
 			throw new IllegalArgumentException("Cell column refeference must be an none empty String or a number");
 		}
-		Row row = getSheet().getRow(rowIndex - 1);
+		Row row = getSheetRow(getSheet(), rowIndex - 1);
 		if (row != null) {
 			Cell cell = row.getCell(columnIndex);
 			if (cell != null) {

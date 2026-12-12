@@ -734,7 +734,7 @@ public class SpreadsheetInput extends SpreadsheetFile {
 		int rowIndex = rowStartIndex + currentRecordIndex;
 		if (isCreateStreamingXMLWorkbook()) {
 			currentRowIndex = rowIndex;
-			currentRow = sheet.getRow(rowIndex);
+			currentRow = getSheetRow(sheet, rowIndex);
 			if (currentRow != null) {
 				rowStartIndex++;
 				return true;
@@ -746,7 +746,7 @@ public class SpreadsheetInput extends SpreadsheetFile {
 				return false;
 			} else {
 				currentRowIndex = rowIndex;
-				currentRow = sheet.getRow(rowIndex);
+				currentRow = getSheetRow(sheet, rowIndex);
 				if (currentRow != null) {
 					rowStartIndex++;
 					return true;
@@ -768,7 +768,7 @@ public class SpreadsheetInput extends SpreadsheetFile {
 	}
 
 	public void configColumnPositions() throws Exception {
-		headerRow = sheet.getRow(headerRowIndex);
+		headerRow = getSheetRow(sheet, headerRowIndex);
 		if (headerRow == null) {
 			throw new Exception("Try to configure column config for sheet: " + getTargetSheetName() + " by header row but there is no row at row-index: " + (headerRowIndex + 1)); // in the gui the index is 1-based
 		}
@@ -845,7 +845,7 @@ public class SpreadsheetInput extends SpreadsheetFile {
 		currentRecordIndex = 0;
 		sheetLastRowIndex = 0;
 		lastValueMap = new HashMap<Integer, Object>();
-		maxRowIndex = sheet.getLastRowNum();
+		maxRowIndex = getSheetLastRowNum(sheet);
 	}
 
 	public void useSheet(Number index, boolean dummy) throws Exception {
@@ -863,7 +863,7 @@ public class SpreadsheetInput extends SpreadsheetFile {
 		currentRecordIndex = 0;
 		sheetLastRowIndex = 0;
 		lastValueMap = new HashMap<Integer, Object>();
-		maxRowIndex = sheet.getLastRowNum();
+		maxRowIndex = getSheetLastRowNum(sheet);
 	}
 	
 	public void setDefaultDateFormat(String pattern) {
