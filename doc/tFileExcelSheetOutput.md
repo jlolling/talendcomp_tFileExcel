@@ -2,7 +2,7 @@
 
 Writes the incoming flow row by row (or column by column) into a sheet of a workbook of the [tFileExcel suite](tFileExcel.md). It can create sheets as copies of a template sheet and reuse the styles, conditional formats, data validations and Excel tables of the template.
 
-> **Applies to:** component version 13.10 (`pom.xml`), code state December 2026.
+> **Applies to:** component version 14.0 (`pom.xml`), code state December 2026.
 > The column *Input* of the tables is explained in [Parameter input kinds](tFileExcel.md#parameter-input-kinds).
 
 ## Contents

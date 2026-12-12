@@ -2,7 +2,7 @@
 
 Lists all named cells (Excel *names* that refer to one cell) of a workbook of the [tFileExcel suite](tFileExcel.md) with their values.
 
-> **Applies to:** component version 13.10 (`pom.xml`), code state December 2026.
+> **Applies to:** component version 14.0 (`pom.xml`), code state December 2026.
 > The column *Input* of the tables is explained in [Parameter input kinds](tFileExcel.md#parameter-input-kinds).
 
 ## How it works

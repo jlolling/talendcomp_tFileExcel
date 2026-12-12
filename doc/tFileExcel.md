@@ -2,7 +2,7 @@
 
 Talend components to read and write Excel workbooks (XLS and XLSX) with Apache POI: sheets row by row, single cells, named cells, formulas, comments, hyperlinks, styles, conditional formats, data validations and Excel tables.
 
-> **Applies to:** component version 13.10 (`pom.xml`), code state December 2026.
+> **Applies to:** component version 14.0 (`pom.xml`), code state December 2026.
 
 ## Contents
 
@@ -46,7 +46,7 @@ A workbook that is only read does not need tFileExcelWorkbookSave.
 
 ## Installation
 
-- The components are built for **Java 11** and use **Apache POI 5.2.3**. They need a Studio and job runtime with Java 11 or later, for example Talend 8 or [Talaxie](https://talaxie.github.io/).
+- Since version 14.0 the components are built for **Java 17** and use **Apache POI 5.2.3**. They need a Studio and job runtime with Java 17, for example Talend 8 or [Talaxie](https://talaxie.github.io/).
 - Download the release from <https://github.com/jlolling/talendcomp_tFileExcel/releases> (or build with `mvn install`) and copy all component folders into the user component folder of your Studio. How to set it up is described on the [help page for custom components](https://jan-lolling.de/).
 - **Only tFileExcelWorkbookOpen contains the libraries** (POI and its dependencies). The other components use them through it, so every job needs a tFileExcelWorkbookOpen.
 - These components usually do not work together with the built-in Talend Excel components in the same job, because those bring older POI libraries. Use either the built-in components or this suite in a job.
@@ -82,7 +82,8 @@ Check boxes, lists and schemas are fixed when the job code is generated and cann
 
 tFileExcelWorkbookOpen can open XLSX workbooks in the *memory saving mode* (POI streaming workbook, SXSSF). Only a window of rows is kept in memory, so very large sheets can be written. In this mode:
 
-- Rows can only be **appended**. Rows that were already written out of the window cannot be read or changed.
+- Rows can only be **appended**. *Append to existing rows* of tFileExcelSheetOutput continues after the last row of the template sheet.
+- The rows of the template file and the rows still in memory can be read (for example by tFileExcelSheetInput, or for reusing styles). Rows written by the job that were already flushed to disk cannot be read or changed any more, and rows of the template cannot be overwritten.
 - Not possible: creating a sheet as copy, deleting sheets, reusing conditional formats, extending tables and data validations, removing rows, evaluating formulas before saving, reading a password protected file.
 - An existing file is still loaded completely first; the mode saves memory only for the rows written by the job.
 

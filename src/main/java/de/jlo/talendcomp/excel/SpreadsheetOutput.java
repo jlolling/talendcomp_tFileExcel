@@ -92,7 +92,7 @@ public class SpreadsheetOutput extends SpreadsheetFile {
 		if (sheet == null) {
 			throw new IllegalStateException("Sheet is null. Please take care the setTargetSheetName method is called before.");
 		}
-		sheetLastRowIndex = sheet.getLastRowNum();
+		sheetLastRowIndex = getSheetLastRowNum(sheet);
 		currentRecordIndex = 0;
 		listColumnsToWriteComment.clear();
 		listColumnsToWriteHyperlink.clear();
@@ -187,7 +187,7 @@ public class SpreadsheetOutput extends SpreadsheetFile {
 		currentRow = getRow(rowStartIndex + currentRecordIndex);
 		if (isFirstRow(currentRecordIndex)) {
 			if (appendData) {
-				Row pr = sheet.getRow(templateRowIndexForStyles >= 0 ? templateRowIndexForStyles : currentRow.getRowNum());
+				Row pr = getSheetRow(sheet, templateRowIndexForStyles >= 0 ? templateRowIndexForStyles : currentRow.getRowNum());
 				if (pr != null) {
 					firstRowHeight = pr.getHeight();
 					if (reuseFirstRowHeight) {
@@ -804,7 +804,7 @@ public class SpreadsheetOutput extends SpreadsheetFile {
 						// get the cell from the pre-previous row
 						if (cell.getRowIndex() > 1) {
 							// we have 2 rows above from which we can take the styles
-							Row ppr = sheet.getRow(templateRowIndexForStyles >= 0 ? templateRowIndexForStyles : cell.getRowIndex() - 2);
+							Row ppr = getSheetRow(sheet, templateRowIndexForStyles >= 0 ? templateRowIndexForStyles : cell.getRowIndex() - 2);
 							if (ppr != null) {
 								Cell pprc = ppr.getCell(cell.getColumnIndex());
 								if (pprc != null) {
@@ -822,7 +822,7 @@ public class SpreadsheetOutput extends SpreadsheetFile {
 						// get the cell from the pre-previous row
 						if (cell.getRowIndex() > 1) {
 							// we have 2 rows above from which we can take the styles
-							Row ppr = sheet.getRow(templateRowIndexForStyles >= 0 ? templateRowIndexForStyles + 1 : cell.getRowIndex() - 2);
+							Row ppr = getSheetRow(sheet, templateRowIndexForStyles >= 0 ? templateRowIndexForStyles + 1 : cell.getRowIndex() - 2);
 							if (ppr != null) {
 								Cell pprc = ppr.getCell(cell.getColumnIndex());
 								if (pprc != null) {
@@ -856,7 +856,7 @@ public class SpreadsheetOutput extends SpreadsheetFile {
 						// get the cell from the previous row
 						if (cell.getRowIndex() > 0) {
 							// we have 1 rows above from which we can take the styles
-							Row pr = sheet.getRow(templateRowIndexForStyles >= 0 ? templateRowIndexForStyles : cell.getRowIndex() - 1);
+							Row pr = getSheetRow(sheet, templateRowIndexForStyles >= 0 ? templateRowIndexForStyles : cell.getRowIndex() - 1);
 							if (pr != null) {
 								Cell prc = pr.getCell(cell.getColumnIndex());
 								if (prc != null) {
