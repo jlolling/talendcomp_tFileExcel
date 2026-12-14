@@ -60,5 +60,6 @@ tFileExcelWorkbookOpen opens a password protected XLS file; tFileExcelSheetInput
 | `Excel file: ... does not exists or canot be read!` | Path wrong or not readable. Switch off *Die if file not exists* to create an empty workbook instead. |
 | `... is empty (has length of zero bytes)!` | The file exists but is empty; it is not a workbook. |
 | `Zip bomb detected!` | The file is highly compressed. Lower *Zip-bomb warning threshold*, for example `0.001d`. |
+| `Tried to allocate an array of length ..., but the maximum length for this record type is 100,000,000` (version 14.0 and older) | A part of the XLSX file (usually a sheet with about a million rows) is larger than 100 MB unpacked, POI refuses it. Fixed in 14.1: the limit is lifted while the workbook is opened. The workbook still has to fit into the Java heap, also in memory saving mode. |
 | `... given password does not match!` | Wrong password for an XLSX file. |
 | `NoClassDefFoundError` of POI classes in other components | tFileExcelWorkbookOpen is missing in the job, it brings the libraries. |

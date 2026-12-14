@@ -60,6 +60,7 @@ import org.apache.poi.xssf.streaming.SXSSFSheet;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.apache.poi.util.IOUtils;
 
 public class SpreadsheetFile {
 	
@@ -378,7 +379,23 @@ public class SpreadsheetFile {
 			return new ByteArrayInputStream(this.inputBytes);
 		}
 	}
-	
+
+	/**
+	 * Reads an XLSX workbook from a stream.
+	 * POI unpacks every part of the zip file into a byte array and refuses parts larger
+	 * than 100 MB (a sheet with about 1 million rows can easily exceed that).
+	 * The limit is lifted while the workbook is read and set back to the POI default afterwards.
+	 * POI has no getter for this setting, therefore a value set elsewhere is not restored.
+	 */
+	private static XSSFWorkbook readXSSFWorkbook(InputStream in) throws IOException {
+		IOUtils.setByteArrayMaxOverride(Integer.MAX_VALUE);
+		try {
+			return new XSSFWorkbook(in);
+		} finally {
+			IOUtils.setByteArrayMaxOverride(-1);
+		}
+	}
+
 	@SuppressWarnings("resource")
 	public void initializeWorkbook() throws Exception {
 		if (inputFile != null || inputBytes != null) {
@@ -408,7 +425,7 @@ public class SpreadsheetFile {
 					ins = getInputStream();
 					try {
 						ZipSecureFile.setMinInflateRatio(0);
-						workbook = new SXSSFWorkbook(new XSSFWorkbook(ins), rowAccessWindow);
+						workbook = new SXSSFWorkbook(readXSSFWorkbook(ins), rowAccessWindow);
 					} finally {
 						if (ins != null) {
 							try {
@@ -432,7 +449,7 @@ public class SpreadsheetFile {
 						    // decrypt 
 						    dataStream = d.getDataStream(filesystem);
 						    // use open input stream
-							workbook = new XSSFWorkbook(dataStream);
+							workbook = readXSSFWorkbook(dataStream);
 							dataStream.close();
 						} catch (GeneralSecurityException ex) {
 						    throw new Exception("Unable to read and parse encrypted document", ex);
@@ -456,7 +473,7 @@ public class SpreadsheetFile {
 					} else {
 						ins = getInputStream();
 						try {
-							workbook = new XSSFWorkbook(ins);
+							workbook = readXSSFWorkbook(ins);
 						} finally {
 							if (ins != null) {
 								try {
