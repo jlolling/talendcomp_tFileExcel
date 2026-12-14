@@ -2,7 +2,7 @@
 
 Writes single cells of a workbook of the [tFileExcel suite](tFileExcel.md). Every incoming record addresses one cell and contains its value and optionally a comment.
 
-> **Applies to:** component version 14.0 (`pom.xml`), code state December 2026.
+> **Applies to:** component version 14.1 (`pom.xml`), code state December 2026.
 > The column *Input* of the tables is explained in [Parameter input kinds](tFileExcel.md#parameter-input-kinds).
 
 ## How it works
@@ -59,6 +59,12 @@ tFixedFlowInput delivers addresses, values and comments; tFileExcelReferencedCel
 **Keep the cell styles of a template:** with *Do not set cell style* the colors and formats of the template stay as they are:
 
 ![Template cells keep their style](tFileExcelSheetOutput_prevent_changing_cell_style.png)
+
+## Known limitations
+
+- Sheets can only be created by name, not by index.
+- In memory saving mode only cells in rows still in memory can be written; template rows and rows already flushed to disk cannot be changed, see [Memory saving mode](tFileExcel.md#memory-saving-mode).
+- A formula is not evaluated when it is written. Use *Evaluate all formulas* in tFileExcelWorkbookSave if programs read the cached result.
 
 ## Troubleshooting
 

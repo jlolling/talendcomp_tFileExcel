@@ -159,8 +159,15 @@ public class SpreadsheetInputUnpivot {
 			cellIndex = unpivotColumnIndexRangeStart;
 		}
 		boolean foundHeaderValue = false;
+		// behind the last cell of the header row there are no more headers
+		// (getLastCellNum() is -1 for an empty row), without this check an empty header row
+		// runs until the column index overflows and POI fails with "Cell index must be >= 0"
+		int lastCellNum = headerRow.getLastCellNum();
 		while (true) {
 			if (unpivotColumnIndexRangeEnd > 0 && cellIndex >= unpivotColumnIndexRangeEnd) {
+				break;
+			}
+			if (cellIndex >= lastCellNum) {
 				break;
 			}
 			Cell headerCell = headerRow.getCell(cellIndex);

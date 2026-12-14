@@ -2,7 +2,7 @@
 
 Reads single cells of a workbook of the [tFileExcel suite](tFileExcel.md). Every incoming record addresses one cell; the component adds the value, type, comment and colors of this cell to the record.
 
-> **Applies to:** component version 14.0 (`pom.xml`), code state December 2026.
+> **Applies to:** component version 14.1 (`pom.xml`), code state December 2026.
 > The column *Input* of the tables is explained in [Parameter input kinds](tFileExcel.md#parameter-input-kinds).
 
 ## How it works

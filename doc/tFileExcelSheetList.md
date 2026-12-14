@@ -2,7 +2,7 @@
 
 Lists the sheets of a workbook of the [tFileExcel suite](tFileExcel.md), optionally filtered by regular expressions. Typically used to read all (or some) sheets with tFileExcelSheetInput in an iteration.
 
-> **Applies to:** component version 14.0 (`pom.xml`), code state December 2026.
+> **Applies to:** component version 14.1 (`pom.xml`), code state December 2026.
 > The column *Input* of the tables is explained in [Parameter input kinds](tFileExcel.md#parameter-input-kinds).
 
 ## How it works
@@ -56,3 +56,18 @@ Lists the sheets of a workbook of the [tFileExcel suite](tFileExcel.md), optiona
 **Read the same cell from all sheets:** tFileExcelReferencedCellInput reads cell B2 of every listed sheet, with the sheet index from the iteration.
 
 ![Read the same cell of all sheets](tFileExcelSheetList_read_same_values.png)
+
+## Known limitations
+
+- *SHEET_ROW_COUNT* is not a count of rows but the index of the last row, and empty rows in between are included. In memory saving mode rows already flushed to disk are counted as well, see [Memory saving mode](tFileExcel.md#memory-saving-mode).
+- Hidden and very hidden sheets are listed like visible ones.
+- Matching of the filters is case-sensitive and must cover the whole name; use `"(?i).*sales.*"` for a case-insensitive part match.
+
+## Troubleshooting
+
+| Symptom | Cause and solution |
+|---|---|
+| `Workbook is not initialized!` | *Workbook* names a tFileExcelWorkbookOpen that has not run before this component. |
+| `PatternSyntaxException` | A *Sheet filter* is no valid regular expression. |
+| No sheet is listed | No filter matches the complete sheet name. Check upper and lower case, spaces, or use `.*` around the part. |
+| A tFileExcelSheetInput after *Iterate* always reads the same sheet | It uses a fixed sheet name. Use `globalMap.get("tFileExcelSheetList_1_SHEET_NAME")` or `..._SHEET_INDEX` as *Sheet name or index*. |
