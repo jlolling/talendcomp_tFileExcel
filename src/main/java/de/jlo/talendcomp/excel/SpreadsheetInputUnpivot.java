@@ -153,11 +153,35 @@ public class SpreadsheetInputUnpivot {
 	}
 	
 	private void setupHeader() throws Exception {
-		Row headerRow = spreadsheetInput.getRow(headerRowIndex);
 		int cellIndex = 0;
 		if (unpivotColumnIndexRangeStart > 0) {
 			cellIndex = unpivotColumnIndexRangeStart;
 		}
+		// read the row without creating it: SpreadsheetFile.getRow() would add a missing row to the sheet
+		Row headerRow = SpreadsheetFile.getSheetRow(spreadsheetInput.sheet, headerRowIndex);
+		if (headerRow != null) {
+			collectHeaders(headerRow, cellIndex);
+		}
+		if (headers.isEmpty()) {
+			StringBuilder message = new StringBuilder();
+			message.append("No header found in row ");
+			message.append(headerRowIndex + 1);
+			message.append(" of sheet \"");
+			message.append(spreadsheetInput.sheet.getSheetName());
+			message.append("\" starting at column ");
+			message.append(CellReference.convertNumToColString(cellIndex));
+			if (unpivotColumnIndexRangeEnd > 0) {
+				message.append(" until column ");
+				message.append(CellReference.convertNumToColString(unpivotColumnIndexRangeEnd - 1));
+			}
+			message.append(": ");
+			message.append(headerRow == null ? "the row does not exist." : "the header cells are empty.");
+			message.append(" Check the row index of the header (1-based) and the column range.");
+			throw new Exception(message.toString());
+		}
+	}
+
+	private void collectHeaders(Row headerRow, int cellIndex) {
 		boolean foundHeaderValue = false;
 		// behind the last cell of the header row there are no more headers
 		// (getLastCellNum() is -1 for an empty row), without this check an empty header row

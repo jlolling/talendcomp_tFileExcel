@@ -2,7 +2,7 @@
 
 Talend components to read and write Excel workbooks (XLS and XLSX) with Apache POI: sheets row by row, single cells, named cells, formulas, comments, hyperlinks, styles, conditional formats, data validations and Excel tables.
 
-> **Applies to:** component version 14.1 (`pom.xml`), code state December 2026.
+> **Applies to:** component version 15.0 (`pom.xml`), code state December 2026.
 
 ## Contents
 

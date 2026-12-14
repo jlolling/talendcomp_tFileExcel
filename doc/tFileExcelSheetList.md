@@ -2,7 +2,7 @@
 
 Lists the sheets of a workbook of the [tFileExcel suite](tFileExcel.md), optionally filtered by regular expressions. Typically used to read all (or some) sheets with tFileExcelSheetInput in an iteration.
 
-> **Applies to:** component version 14.1 (`pom.xml`), code state December 2026.
+> **Applies to:** component version 15.0 (`pom.xml`), code state December 2026.
 > The column *Input* of the tables is explained in [Parameter input kinds](tFileExcel.md#parameter-input-kinds).
 
 ## How it works
