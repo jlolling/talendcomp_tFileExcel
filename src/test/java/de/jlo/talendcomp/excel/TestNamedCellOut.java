@@ -18,7 +18,7 @@ public class TestNamedCellOut {
 			// read a excel file as template
 			// this file file will not used as output file
 			tFileExcelWorkbookOpen_1.setInputFile(
-					"/var/testdata/excel/test9/template.xlsx", true);
+					TestUtil.getTestFile("test9/template.xlsx"), true);
 			tFileExcelWorkbookOpen_1.initializeWorkbook();
 		} catch (Exception e) {
 			tFileExcelWorkbookOpen_1.error(
@@ -78,7 +78,7 @@ public class TestNamedCellOut {
 		// delete template sheets if needed
 		// persist workbook
 		try {
-			tFileExcelWorkbookSave_1.setOutputFile("/var/testdata/excel/test9/named_cell_tests/test_named_cells.xlsx");
+			tFileExcelWorkbookSave_1.setOutputFile(TestUtil.getOutputFile("test9/named_cell_tests/test_named_cells.xlsx"));
 			tFileExcelWorkbookSave_1.createDirs();
 			globalMap.put("tFileExcelWorkbookSave_1_COUNT_SHEETS", tFileExcelWorkbookSave_1.getWorkbook().getNumberOfSheets());
 			tFileExcelWorkbookSave_1.writeWorkbook();

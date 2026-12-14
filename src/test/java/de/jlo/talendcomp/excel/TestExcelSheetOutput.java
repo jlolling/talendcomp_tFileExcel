@@ -27,7 +27,7 @@ public class TestExcelSheetOutput {
 		de.jlo.talendcomp.excel.SpreadsheetFile tFileExcelWorkbookOpen_1 = new de.jlo.talendcomp.excel.SpreadsheetFile();
 		tFileExcelWorkbookOpen_1.setCreateStreamingXMLWorkbook(false);
 		tFileExcelWorkbookOpen_1.setInputFile(
-				"/var/testdata/excel/time.xlsx", false);
+				TestUtil.getTestFile("time.xlsx"), false);
 		tFileExcelWorkbookOpen_1.initializeWorkbook();
 		
 		final de.jlo.talendcomp.excel.SpreadsheetOutput tFileExcelSheetOutput_1 = new de.jlo.talendcomp.excel.SpreadsheetOutput();
@@ -66,7 +66,7 @@ public class TestExcelSheetOutput {
 		// persist workbook
 		try {
 			tFileExcelWorkbookSave_1
-					.setOutputFile("/var/testdata/excel/time_out2.xlsx");
+					.setOutputFile(TestUtil.getOutputFile("time_out2.xlsx"));
 			tFileExcelWorkbookSave_1.createDirs();
 			tFileExcelWorkbookSave_1.writeWorkbook();
 			// release the memory
@@ -207,7 +207,7 @@ public class TestExcelSheetOutput {
 		// persist workbook
 		try {
 			tFileExcelWorkbookSave_1
-					.setOutputFile("/var/testdata/excel/test10/excel_types_out.xlsx");
+					.setOutputFile(TestUtil.getOutputFile("test10/excel_types_out.xlsx"));
 			tFileExcelWorkbookSave_1.createDirs();
 			globalMap.put("tFileExcelWorkbookSave_1_COUNT_SHEETS",
 					tFileExcelWorkbookSave_1.getWorkbook()
@@ -256,7 +256,7 @@ public class TestExcelSheetOutput {
 			System.out.println("c=" + c);
 			rowindex++;
 		}
-		tFileExcelWorkbookOpen.setOutputFile("/var/testdata/excel/excel_formula_in_out.xlsx");
+		tFileExcelWorkbookOpen.setOutputFile(TestUtil.getOutputFile("excel_formula_in_out.xlsx"));
 		tFileExcelWorkbookOpen.writeWorkbook();
 		assertEquals(1, rowindex);
 		assertEquals("a wrong", 5, a);
@@ -267,7 +267,7 @@ public class TestExcelSheetOutput {
 	@Test
 	public void testAppendDataAndReuseStyles() throws Exception {
 		de.jlo.talendcomp.excel.SpreadsheetFile tFileExcelWorkbookOpen = new de.jlo.talendcomp.excel.SpreadsheetFile();
-		tFileExcelWorkbookOpen.setInputFile("/Data/Talend/testdata/excel/CellOutput_test/sheet_with_styles.xlsx");
+		tFileExcelWorkbookOpen.setInputFile(TestUtil.getTestFile("CellOutput_test/sheet_with_styles.xlsx"));
 		tFileExcelWorkbookOpen.initializeWorkbook();
 		de.jlo.talendcomp.excel.SpreadsheetOutput tFileExcelSheetOutput_1 = new de.jlo.talendcomp.excel.SpreadsheetOutput();
 		tFileExcelSheetOutput_1.setWorkbook(tFileExcelWorkbookOpen.getWorkbook());
@@ -295,7 +295,7 @@ public class TestExcelSheetOutput {
 		
 		tFileExcelSheetOutput_1.extendCellRangesForConditionalFormattings();
 		
-		tFileExcelWorkbookOpen.setOutputFile("/Data/Talend/testdata/excel/CellOutput_test/sheet_with_styles_appended.xlsx");
+		tFileExcelWorkbookOpen.setOutputFile(TestUtil.getOutputFile("CellOutput_test/sheet_with_styles_appended.xlsx"));
 		tFileExcelWorkbookOpen.writeWorkbook();
 	}
 	
@@ -319,7 +319,7 @@ public class TestExcelSheetOutput {
 		dataset_tFileExcelSheetOutput_1[1] = null;
 		tFileExcelSheetOutput_1.writeRow(dataset_tFileExcelSheetOutput_1);
 		assertEquals(9, tFileExcelSheetOutput_1.detectCurrentSheetLastNoneEmptyRowIndex());
-		String targetFile = "/Data/Talend/testdata/excel/test_encrypted/test_encrypted.xlsx";
+		String targetFile = TestUtil.getOutputFile("test_encrypted/test_encrypted.xlsx");
 		tFileExcelWorkbookOpen.setOutputFile(targetFile);
 		tFileExcelWorkbookOpen.writeWorkbookEncrypted("secret");
 		de.jlo.talendcomp.excel.SpreadsheetFile tFileExcelWorkbookOpen2 = new de.jlo.talendcomp.excel.SpreadsheetFile();
@@ -332,7 +332,7 @@ public class TestExcelSheetOutput {
 	@Test
 	public void testDetectLastNoneEmptyRow() throws Exception {
 		de.jlo.talendcomp.excel.SpreadsheetFile tFileExcelWorkbookOpen = new de.jlo.talendcomp.excel.SpreadsheetFile();
-		tFileExcelWorkbookOpen.setInputFile("/var/testdata/excel/test1/cf-result.xlsx");
+		tFileExcelWorkbookOpen.setInputFile(TestUtil.getTestFile("test1/cf-result.xlsx"));
 		tFileExcelWorkbookOpen.initializeWorkbook();
 		de.jlo.talendcomp.excel.SpreadsheetOutput tFileExcelSheetOutput_1 = new de.jlo.talendcomp.excel.SpreadsheetOutput();
 		tFileExcelSheetOutput_1.setWorkbook(tFileExcelWorkbookOpen.getWorkbook());
@@ -340,9 +340,17 @@ public class TestExcelSheetOutput {
 		tFileExcelSheetOutput_1.resetCache();
 		tFileExcelSheetOutput_1.setRowStartIndex(2-1);
 		tFileExcelSheetOutput_1.setFirstRowIsHeader(false);
+		// the file has a header row and 5 data rows (row index 5 is the last one)
 		int lastRowIndex = tFileExcelSheetOutput_1.detectCurrentSheetLastNoneEmptyRowIndex();
 		System.out.println("lastRowIndex = " + lastRowIndex);
-		assertEquals(100, lastRowIndex);
+		assertEquals(5, lastRowIndex);
+		// rows which only contain blank (e.g. formatted) cells do not count
+		org.apache.poi.ss.usermodel.Sheet sheet = tFileExcelSheetOutput_1.getSheet();
+		for (int r = 6; r < 10; r++) {
+			sheet.createRow(r).createCell(0);
+		}
+		assertEquals(9, sheet.getLastRowNum());
+		assertEquals(5, tFileExcelSheetOutput_1.detectCurrentSheetLastNoneEmptyRowIndex());
 	}
 	
 }

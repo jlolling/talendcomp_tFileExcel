@@ -44,7 +44,7 @@ public class TestExcelOutputStreaming {
 		try {
 			// read a excel file as template
 			// this file file will not used as output file
-			tFileExcelWorkbookOpen_2.setInputFile("/var/testdata/excel/test_streaming.xlsx",
+			tFileExcelWorkbookOpen_2.setInputFile(TestUtil.getTestFile("test_streaming.xlsx"),
 					true);
 			tFileExcelWorkbookOpen_2.initializeWorkbook();
 		} catch (Exception e) {
@@ -128,7 +128,7 @@ public class TestExcelOutputStreaming {
 		// delete template sheets if needed
 		// persist workbook
 		try {
-			tFileExcelWorkbookSave_2.setOutputFile("/var/testdata/excel/test_streaming2");
+			tFileExcelWorkbookSave_2.setOutputFile(TestUtil.getOutputFile("test_streaming2"));
 			tFileExcelWorkbookSave_2.createDirs();
 			globalMap.put("tFileExcelWorkbookSave_2_COUNT_SHEETS",
 					tFileExcelWorkbookSave_2.getWorkbook().getNumberOfSheets());

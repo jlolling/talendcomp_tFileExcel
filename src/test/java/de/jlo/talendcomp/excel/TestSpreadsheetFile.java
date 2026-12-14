@@ -1,13 +1,19 @@
 package de.jlo.talendcomp.excel;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -24,7 +30,7 @@ public class TestSpreadsheetFile {
 	@Test
 	public void testReadXls() throws Exception {
 		SpreadsheetInput tFileExcelSheetInput_2 = new SpreadsheetInput();
-		tFileExcelSheetInput_2.setInputFile("/var/testdata/excel/4803e947fa70cfcd828079fe857f8a1b.xls");
+		tFileExcelSheetInput_2.setInputFile(TestUtil.getTestFile("4803e947fa70cfcd828079fe857f8a1b-1.xls"));
 		tFileExcelSheetInput_2.initializeWorkbook();
 		tFileExcelSheetInput_2.useSheet(0, false);
 		tFileExcelSheetInput_2.setStopAtMissingRow(false);
@@ -35,17 +41,22 @@ public class TestSpreadsheetFile {
 		tFileExcelSheetInput_2.setDefaultDateFormat("yyyy-MM-dd HH:mm:ss");
 		tFileExcelSheetInput_2.setReturnURLInsteadOfName(false);
 		tFileExcelSheetInput_2.setConcatenateLabelUrl(false);
+		int count = 0;
 		while (tFileExcelSheetInput_2.readNextRow()) {
 			String agStr = tFileExcelSheetInput_2.getStringCellValue(0, true, true, false);
 			System.out.println(agStr);
+			assertEquals("Roland Götz", agStr);
+			count++;
 		}
+		assertEquals(13, count);
 	}
 
 	@Test
-	public void testReadStreamingCheckContent() {
-		String file = "/var/testdata/excel/test2/store_report_simple.xlsx";
+	public void testReadStreamingCheckContent() throws Exception {
+		String file = TestUtil.getTestFile("test2/store_report_simple.xlsx");
 		SpreadsheetFile sf = new SpreadsheetFile();
 		sf.setCreateStreamingXMLWorkbook(true);
+		// the sheet XML of this file has 213 MB, more than POI allows by default for one zip entry (100 MB), fixed in 14.1
 		try {
 			sf.setInputFile(file,true);
 			sf.initializeWorkbook();
@@ -71,8 +82,8 @@ public class TestSpreadsheetFile {
 	}
 	
 	@Test
-	public void testReadStreamingLastRowNum() {
-		String file = "/var/Talend/testdata/excel/test2/store_report.xlsx";
+	public void testReadStreamingLastRowNum() throws Exception {
+		String file = TestUtil.getTestFile("test2/store_report.xlsx");
 		SpreadsheetFile sf = new SpreadsheetFile();
 		sf.setCreateStreamingXMLWorkbook(true);
 		try {
@@ -93,13 +104,14 @@ public class TestSpreadsheetFile {
 	}
 	
 	@Test
-	public void testInsertRow() {
+	public void testInsertRow() throws Exception {
 		SpreadsheetOutput out = new SpreadsheetOutput();
 		try {
 			out.createEmptyXLSXWorkbook();
 			out.initializeWorkbook();
+			out.setTargetSheetName("shift_test");
 			out.resetCache();
-			out.setOutputFile("/var/testdata/excel/excel_shift_test.xlsx");
+			out.setOutputFile(TestUtil.getOutputFile("excel_shift_test.xlsx"));
 			out.freezeAt(0, 1);
 			for (int r = 0; r < 9; r++) {
 				Object[] row = new Object[20];
@@ -131,6 +143,15 @@ public class TestSpreadsheetFile {
 			e.printStackTrace();
 			fail("Initialise workbook failed: " + e.getMessage());
 		}
+		// the inserted rows are between the first two and the rest of the written rows
+		int[] expected = {100, 101, 402, 403, 102, 103, 104, 105, 106, 107, 108};
+		try (Workbook result = WorkbookFactory.create(new File(TestUtil.getOutputFile("excel_shift_test.xlsx")))) {
+			Sheet sheet = result.getSheet("shift_test");
+			assertEquals(expected.length - 1, sheet.getLastRowNum());
+			for (int r = 0; r < expected.length; r++) {
+				assertEquals("Column A in row index " + r, expected[r], (int) sheet.getRow(r).getCell(0).getNumericCellValue());
+			}
+		}
 	}
 
 	@Test
@@ -138,11 +159,11 @@ public class TestSpreadsheetFile {
 		SpreadsheetOutput out = new SpreadsheetOutput();
 		out.setSetupCellStylesForAllColumns(true);
 		try {
-			out.setInputFile("/var/testdata/excel/copied_cells/Wiser_Pricing_Recommendations_Template.xlsx", true);
+			out.setInputFile(TestUtil.getTestFile("copied_cells/Wiser_Pricing_Recommendations_Template.xlsx"), true);
 			out.initializeWorkbook();
 			out.setTargetSheetName("Recommended Actions");
 			out.resetCache();
-			out.setOutputFile("/var/testdata/excel/copied_cells/Wiser_Pricing_Recommendations_Result.xlsx");
+			out.setOutputFile(TestUtil.getOutputFile("copied_cells/Wiser_Pricing_Recommendations_Result.xlsx"));
 			out.setRowStartIndex(1);
 			out.setReuseExistingStylesFromFirstWrittenRow(true);
 			for (int r = 0; r < 9; r++) {
@@ -167,7 +188,7 @@ public class TestSpreadsheetFile {
 	@Test
 	public void testReadDuration() throws Exception {
 		SpreadsheetInput tFileExcelSheetInput_2 = new SpreadsheetInput();
-		tFileExcelSheetInput_2.setInputFile("/var/testdata/excel/time.xls");
+		tFileExcelSheetInput_2.setInputFile(TestUtil.getTestFile("time.xls"));
 		tFileExcelSheetInput_2.initializeWorkbook();
 		tFileExcelSheetInput_2.useSheet(0, false);
 		tFileExcelSheetInput_2.setStopAtMissingRow(false);
@@ -181,6 +202,12 @@ public class TestSpreadsheetFile {
 		tFileExcelSheetInput_2.setConcatenateLabelUrl(false);
 		while (tFileExcelSheetInput_2.readNextRow()) {
 			Date durationDate = tFileExcelSheetInput_2.getDurationCellValue(0, true, false, "HH:mm:ss");
+			if (tFileExcelSheetInput_2.getCurrentRowIndex() == 0) {
+				assertNotNull("B1 has a duration", durationDate);
+				assertEquals("B1 = 1:23:59", ((1 * 60 + 23) * 60 + 59) * 1000L, durationDate.getTime());
+			} else if (tFileExcelSheetInput_2.getCurrentRowIndex() == 11) {
+				assertNull("B12 is empty", durationDate);
+			}
 			String agStr = tFileExcelSheetInput_2.getStringCellValue(1, true, true, false);
 			CellStyle style1 = tFileExcelSheetInput_2.getCellStyle(1);
 			String pattern1 = "--";
@@ -188,7 +215,7 @@ public class TestSpreadsheetFile {
 				pattern1 = style1.getDataFormatString();
 			}
 			System.out.println();
-			System.out.println("row: " + tFileExcelSheetInput_2.getCurrentRowIndex() + " value: " + durationDate.getTime() + " pattern: " + pattern1);
+			System.out.println("row: " + tFileExcelSheetInput_2.getCurrentRowIndex() + " value: " + (durationDate != null ? durationDate.getTime() : null) + " pattern: " + pattern1);
 			System.out.println("row: " + tFileExcelSheetInput_2.getCurrentRowIndex() + " value: " + agStr + " pattern: " + pattern1);
 		}
 		assertTrue(true);
@@ -197,7 +224,7 @@ public class TestSpreadsheetFile {
 	@Test
 	public void testReadDateLocalised() throws Exception {
 		SpreadsheetInput tFileExcelSheetInput_2 = new SpreadsheetInput();
-		tFileExcelSheetInput_2.setInputFile("/var/testdata/excel/time.xls");
+		tFileExcelSheetInput_2.setInputFile(TestUtil.getTestFile("time.xls"));
 		tFileExcelSheetInput_2.initializeWorkbook();
 		tFileExcelSheetInput_2.useSheet(0, false);
 		tFileExcelSheetInput_2.setStopAtMissingRow(false);
@@ -229,7 +256,7 @@ public class TestSpreadsheetFile {
 			// this file file will not used as output file
 			tFileExcelWorkbookOpen_1
 					.setInputFile(
-							"/var/testdata/excel/test_double.xls",
+							TestUtil.getTestFile("test_double.xls"),
 							true);
 			tFileExcelWorkbookOpen_1.initializeWorkbook();
 		} catch (Exception e) {

@@ -1,10 +1,12 @@
 package de.jlo.talendcomp.excel;
 
+import org.junit.Ignore;
 import org.junit.Test;
 
 public class TestExcelSheetInput {
 	
 	@Test
+	@Ignore("Test file is not public available and not part of the project")
 	public void testReadExcelFormula() throws Exception {
 		// TODO replace this test file, this file will not be public available
 		String file = "/home/jan-lolling/Desktop/OTK-UK_20210729_0938_Pricing Data V4 August 28.07.2021.xlsx";

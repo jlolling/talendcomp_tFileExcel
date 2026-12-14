@@ -11,7 +11,7 @@ public class TestExcelSheetInputUnpivot {
 	
 	@Before
 	public void testReadXls() throws Exception {
-		String path = TestUtil.writeResourceToFile("/test_unpivot.xlsx", "/tmp/");
+		String path = TestUtil.getTestFile("test_unpivot.xlsx");
 		System.out.println("Use test file: " + path);
 		System.out.println(System.getProperty("java.version"));
 		tFileExcelSheetInput_2 = new SpreadsheetInput();
