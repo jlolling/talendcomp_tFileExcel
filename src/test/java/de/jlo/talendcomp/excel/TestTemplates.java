@@ -20,8 +20,8 @@ import de.jlo.talendcomp.javajet.mock.FakeProcess;
 
 /**
  * Translates and compiles all javajet templates (mock-talend-javajet) and generates
- * every phase with the default settings of the component, wired with a schema,
- * an incoming and an outgoing connection.
+ * every phase with the default settings of the component: once without schema and
+ * connections, once wired with a schema, an incoming and an outgoing connection.
  * Finds errors in the template code that otherwise only show up in Talend Studio,
  * and templates reading parameters the _java.xml does not declare.
  */
@@ -59,9 +59,14 @@ public class TestTemplates {
 		for (JetComponent component : components.values()) {
 			for (String phase : component.getPhases()) {
 				try {
+					component.generate(phase, component.createNode(component.getComponentName() + "_1"));
+				} catch (JetTemplateException e) {
+					errors.add(component.getComponentName() + " " + phase + " (not connected): " + e.getMessage());
+				}
+				try {
 					component.generate(phase, createWiredNode(component));
 				} catch (JetTemplateException e) {
-					errors.add(component.getComponentName() + " " + phase + ": " + e.getMessage());
+					errors.add(component.getComponentName() + " " + phase + " (connected): " + e.getMessage());
 				}
 			}
 		}
