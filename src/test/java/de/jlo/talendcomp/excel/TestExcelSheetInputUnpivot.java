@@ -1,6 +1,9 @@
 package de.jlo.talendcomp.excel;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -75,23 +78,33 @@ public class TestExcelSheetInputUnpivot {
 	}
 
 	@Test(timeout = 10000)
-	public void testUnpivotEmptyHeaderRow() throws Exception {
-		// header row behind the data: empty and without end column it must deliver no headers
-		// (before 14.1 the search ran until the column index overflowed)
+	public void testUnpivotMissingHeaderRow() throws Exception {
+		// header row behind the data: it does not exist
+		// (before 14.1 the search ran until the column index overflowed, in 14.1 it delivered silently nothing)
 		tFileExcelSheetInput_2.setRowStartIndex(2);
 		SpreadsheetInputUnpivot up = new SpreadsheetInputUnpivot();
 		up.setHeaderRowIndex(999);
 		up.setUnpivotColumnRangeStartIndex(0);
-		int count = 0;
-		while (tFileExcelSheetInput_2.readNextRow()) {
-			up.checkAndInitialize(tFileExcelSheetInput_2);
-			up.normalizeValuesOfCurrentRow();
-			while (up.nextNormalizedRow()) {
-				count++;
-			}
-		}
-		assertEquals(0, up.getNormalizedColumnCount());
-		assertEquals(0, count);
+		assertTrue(tFileExcelSheetInput_2.readNextRow());
+		Exception e = assertThrows(Exception.class, () -> up.checkAndInitialize(tFileExcelSheetInput_2));
+		System.out.println(e.getMessage());
+		assertTrue(e.getMessage(), e.getMessage().startsWith("No header found in row 1000 of sheet \"Sheet1\" starting at column A: the row does not exist."));
+		// reading the header must not add the missing row to the sheet
+		assertNull(tFileExcelSheetInput_2.sheet.getRow(999));
+	}
+
+	@Test
+	public void testUnpivotEmptyHeaderRange() throws Exception {
+		// the header row exists but has no header in the column range
+		tFileExcelSheetInput_2.setRowStartIndex(2);
+		SpreadsheetInputUnpivot up = new SpreadsheetInputUnpivot();
+		up.setHeaderRowIndex(2-1);
+		up.setUnpivotColumnRangeStartIndex("H");
+		up.setUnpivotColumnRangeEndIndex("J");
+		assertTrue(tFileExcelSheetInput_2.readNextRow());
+		Exception e = assertThrows(Exception.class, () -> up.checkAndInitialize(tFileExcelSheetInput_2));
+		System.out.println(e.getMessage());
+		assertTrue(e.getMessage(), e.getMessage().startsWith("No header found in row 2 of sheet \"Sheet1\" starting at column H until column J: the header cells are empty."));
 	}
 
 }

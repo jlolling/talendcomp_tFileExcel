@@ -2,13 +2,13 @@
 
 Unpivots (normalizes) the rows read by a [tFileExcelSheetInput](tFileExcelSheetInput.md): each value of a column range becomes an own record together with its column header. Part of the [tFileExcel suite](tFileExcel.md).
 
-> **Applies to:** component version 14.1 (`pom.xml`), code state December 2026.
+> **Applies to:** component version 15.0 (`pom.xml`), code state December 2026.
 > The column *Input* of the tables is explained in [Parameter input kinds](tFileExcel.md#parameter-input-kinds).
 
 ## How it works
 
 - The component is connected to the output flow of a tFileExcelSheetInput and gets the current Excel row from it (setting *tFileExcelSheetInput component*).
-- At the first row it reads the header cells of the pivot column range from the *Row index of the header*.
+- At the first row it reads the header cells of the pivot column range from the *Row index of the header*. If the row does not exist or the range contains no header, the job stops with an error (since 15.0; before, the component delivered silently no records).
 - For every incoming row it delivers one record per header cell: the header value, the cell value of this column in the current row, and the original row and column of the value.
 - All columns of the incoming flow that exist with the same name in the output schema are copied into every record. This way the tFileExcelSheetInput provides the row headers (for example ID and product).
 
@@ -86,6 +86,6 @@ Note: in this screenshot the two index columns are swapped in the settings (*Ori
 | `Failed to get normalized header as ... row: ... column: ...` | A header cell cannot be converted to the type of *Column for the normalized header*. Use type String, or a Date pattern that fits the cells. |
 | `Fail to get value from original row: ... col: ... Error: ...` | A value cannot be converted to the type of *Column for the normalized value*. Change the type, or switch on *Ignore errors while getting values* to get `null`. |
 | `Value schema column: ... is configured as not nullable but value is null` | An empty cell in the pivot range. Make the value column nullable. |
-| No output, `NB_LINE_NORMALIZED_COLUMNS` is 0 | *Row index of the header* points to the wrong row (it is 1-based), the header row is empty, or the range contains no header. |
+| `No header found in row ... of sheet ... starting at column ...: the row does not exist.` / `...: the header cells are empty.` | *Row index of the header* points to the wrong row (it is 1-based), the header row is empty, or the column range contains no header. Correct the row index or the start and end column. Up to version 14.1 the component delivered no records instead (`NB_LINE_NORMALIZED_COLUMNS` was 0). |
 | `Cell index must be >= 0` (version 14.0 and older) | The header row is empty or does not exist and no *End column index* is set. Fixed in 14.1; with older versions set the end column or correct *Row index of the header*. |
 | Wrong values in the index columns | *Original row index* and *Original column index* point to the swapped schema columns. Both must be Integer. |
