@@ -74,7 +74,7 @@ public class TestReferencedCellOutput {
 		// delete template sheets if needed
 		// persist workbook
 		try {
-			tFileExcelWorkbookSave_1.setOutputFile("/var/testdata/excel/write_referenced_cells/test2-result");
+			tFileExcelWorkbookSave_1.setOutputFile(TestUtil.getOutputFile("write_referenced_cells/test2-result"));
 			tFileExcelWorkbookSave_1.createDirs();
 			globalMap.put("tFileExcelWorkbookSave_1_COUNT_SHEETS",
 					tFileExcelWorkbookSave_1.getWorkbook().getNumberOfSheets());

@@ -2,7 +2,7 @@
 
 Unpivots (normalizes) the rows read by a [tFileExcelSheetInput](tFileExcelSheetInput.md): each value of a column range becomes an own record together with its column header. Part of the [tFileExcel suite](tFileExcel.md).
 
-> **Applies to:** component version 14.0 (`pom.xml`), code state December 2026.
+> **Applies to:** component version 14.1 (`pom.xml`), code state December 2026.
 > The column *Input* of the tables is explained in [Parameter input kinds](tFileExcel.md#parameter-input-kinds).
 
 ## How it works
@@ -76,3 +76,16 @@ Note: in this screenshot the two index columns are swapped in the settings (*Ori
 
 - The header cells are read once, at the first incoming row. Changing the sheet (for example in an iteration) needs a new component run.
 - Only one header row is supported.
+- *Ignore errors while getting values* applies to the values only. A header that cannot be converted to the type of the header column always stops the job.
+
+## Troubleshooting
+
+| Symptom | Cause and solution |
+|---|---|
+| `The reference to the component tFileExcelSheetInput cannot be null` | *tFileExcelSheetInput component* names a component that has not run before this one, or not the one whose flow comes in. Select the tFileExcelSheetInput connected to this component. |
+| `Failed to get normalized header as ... row: ... column: ...` | A header cell cannot be converted to the type of *Column for the normalized header*. Use type String, or a Date pattern that fits the cells. |
+| `Fail to get value from original row: ... col: ... Error: ...` | A value cannot be converted to the type of *Column for the normalized value*. Change the type, or switch on *Ignore errors while getting values* to get `null`. |
+| `Value schema column: ... is configured as not nullable but value is null` | An empty cell in the pivot range. Make the value column nullable. |
+| No output, `NB_LINE_NORMALIZED_COLUMNS` is 0 | *Row index of the header* points to the wrong row (it is 1-based), the header row is empty, or the range contains no header. |
+| `Cell index must be >= 0` (version 14.0 and older) | The header row is empty or does not exist and no *End column index* is set. Fixed in 14.1; with older versions set the end column or correct *Row index of the header*. |
+| Wrong values in the index columns | *Original row index* and *Original column index* point to the swapped schema columns. Both must be Integer. |

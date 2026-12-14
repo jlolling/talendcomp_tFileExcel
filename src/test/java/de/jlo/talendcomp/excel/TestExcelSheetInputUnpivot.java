@@ -11,7 +11,7 @@ public class TestExcelSheetInputUnpivot {
 	
 	@Before
 	public void testReadXls() throws Exception {
-		String path = TestUtil.writeResourceToFile("/test_unpivot.xlsx", "/tmp/");
+		String path = TestUtil.getTestFile("test_unpivot.xlsx");
 		System.out.println("Use test file: " + path);
 		System.out.println(System.getProperty("java.version"));
 		tFileExcelSheetInput_2 = new SpreadsheetInput();
@@ -73,5 +73,25 @@ public class TestExcelSheetInputUnpivot {
 		}
 		assertEquals(6, count);
 	}
-	
+
+	@Test(timeout = 10000)
+	public void testUnpivotEmptyHeaderRow() throws Exception {
+		// header row behind the data: empty and without end column it must deliver no headers
+		// (before 14.1 the search ran until the column index overflowed)
+		tFileExcelSheetInput_2.setRowStartIndex(2);
+		SpreadsheetInputUnpivot up = new SpreadsheetInputUnpivot();
+		up.setHeaderRowIndex(999);
+		up.setUnpivotColumnRangeStartIndex(0);
+		int count = 0;
+		while (tFileExcelSheetInput_2.readNextRow()) {
+			up.checkAndInitialize(tFileExcelSheetInput_2);
+			up.normalizeValuesOfCurrentRow();
+			while (up.nextNormalizedRow()) {
+				count++;
+			}
+		}
+		assertEquals(0, up.getNormalizedColumnCount());
+		assertEquals(0, count);
+	}
+
 }

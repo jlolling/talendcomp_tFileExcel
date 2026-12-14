@@ -2,13 +2,14 @@
 
 Lists all named cells (Excel *names* that refer to one cell) of a workbook of the [tFileExcel suite](tFileExcel.md) with their values.
 
-> **Applies to:** component version 14.0 (`pom.xml`), code state December 2026.
+> **Applies to:** component version 14.1 (`pom.xml`), code state December 2026.
 > The column *Input* of the tables is explained in [Parameter input kinds](tFileExcel.md#parameter-input-kinds).
 
 ## How it works
 
 - The component delivers one record per name defined in the workbook (*Formulas > Name Manager* in Excel).
-- Only names that refer to a **single cell** deliver a value; names of ranges or formulas deliver `null` for value and reference and `-1` for row and column.
+- Only names that refer to a **single cell** deliver a value; names of ranges, of formulas over other sheets and of cells in sheets that do not exist deliver `null` for value and reference and `-1` for row and column.
+- Names without a sheet reference, for example a constant (`=0.19`) or a name whose cells were deleted (`#REF!`), stop the job, see [Troubleshooting](#troubleshooting).
 - The values are also available as flow return values, for example after *Iterate*.
 
 ## Basic settings
@@ -52,3 +53,14 @@ Result:
 ## Known limitations
 
 - Names that refer to ranges deliver no value.
+- Names that refer to a constant or are broken (`#REF!`) stop the job; there is no option to skip them.
+- Formula cells deliver their formatted result as String, not as number or date.
+
+## Troubleshooting
+
+| Symptom | Cause and solution |
+|---|---|
+| `Invalid cell reference:0.19` (or another value) | A name in the workbook refers to a constant or formula without a sheet. Remove the name in Excel (*Formulas > Name Manager*) or change it to refer to a cell. |
+| `Invalid cell reference:#REF!` | A name refers to deleted cells. Remove or correct it in the *Name Manager*. |
+| Value and reference `null`, row and column `-1` | The name refers to a range or to a sheet that does not exist. Only single cells deliver values. |
+| `NB_CELLS` is higher than the number of names shown in Excel | Hidden names (for example print areas `_xlnm.Print_Area` or names of filters) are counted and delivered as well. Filter them by `CELL_NAME`. |

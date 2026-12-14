@@ -2,7 +2,7 @@
 
 Writes values into named cells (Excel *names* that refer to one cell) of a workbook of the [tFileExcel suite](tFileExcel.md). Useful to fill a report template with single values like title, date or totals.
 
-> **Applies to:** component version 14.0 (`pom.xml`), code state December 2026.
+> **Applies to:** component version 14.1 (`pom.xml`), code state December 2026.
 > The column *Input* of the tables is explained in [Parameter input kinds](tFileExcel.md#parameter-input-kinds).
 
 ## How it works

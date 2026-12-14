@@ -2,7 +2,7 @@
 
 Reads a sheet of a workbook of the [tFileExcel suite](tFileExcel.md) row by row. The columns can be read consecutively, at individual positions with gaps, or found by their name in a header line.
 
-> **Applies to:** component version 14.0 (`pom.xml`), code state December 2026.
+> **Applies to:** component version 14.1 (`pom.xml`), code state December 2026.
 > The column *Input* of the tables is explained in [Parameter input kinds](tFileExcel.md#parameter-input-kinds).
 
 ## Contents

@@ -13,7 +13,7 @@ mvn test -Dtest=SomeTest#someMethod   # single test class or method
 ```
 
 Java 17 (`release` in the compiler plugin); `cimt-talendcomp-maven-plugin` 5.0: the components are assembled in the phase `install`, `mvn package` only builds the jar. `custom_component_folder` is defined in `~/.m2/settings.xml`.
-These tests read or write fixed local paths (`/var/testdata/excel`, `/Data/Talend/testdata`, `/home/jan-lolling/...`) and fail elsewhere: `TestExcelSheetInput`, `TestExcelSheetOutput`, `TestNamedCellOut`, `TestReferencedCellOutput`, `TestSpreadsheetFile`. Only `TestGenericDateUtil`, `TestExcelSheetInputUnpivot` and `TestStreamingTemplate` run anywhere. Use `-DskipTests` when the files are unavailable.
+Test input files live in `src/test/resources` (with sub folders). Tests get them with `TestUtil.getTestFile("sub/file.xlsx")`, which copies them to `/tmp/talendcomp_tFileExcel_test/`, and write output via `TestUtil.getOutputFile(...)` into the same folder. Never reference absolute local paths in tests. `TestExcelSheetInput` is `@Ignore`d (its file is not public). `TestExcelComp` and `org.apache.poi.ss.examples.ConditionalFormats` are no JUnit tests and still use old local paths.
 
 ## Structure
 
