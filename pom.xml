@@ -27,6 +27,13 @@
 			<version>4.13.1</version>
 			<scope>test</scope>
 		</dependency>
+		<dependency>
+			<!-- runs the javajet templates in the tests (TestTemplates, Test*Generated) -->
+			<groupId>io.github.jlolling</groupId>
+			<artifactId>mock-talend-javajet</artifactId>
+			<version>1.0</version>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 	<build>
 		<plugins>
