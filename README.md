@@ -25,6 +25,9 @@ These components can be get from the Release section here on Github: [Download](
 These Componentes usually does not work together with the build-in Excel-components because the build-in Excel-components uses outdated libraries.
 You have to choose in Talend job between the usage of the build-in Excel components or the these custome Excel components.
 
+## Compatibility
+The components work with Talend Studio and with [Talaxie](https://talaxie.github.io/) ([talaxie.deilink.fr](https://talaxie.deilink.fr)), the open source alternative to Talend Studio.
+
 ## Documentation
 
 - [Overview of the suite](doc/tFileExcel.md): how the components work together, installation, conventions, memory saving mode, formulas
