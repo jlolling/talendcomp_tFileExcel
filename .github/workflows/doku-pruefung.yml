@@ -1,0 +1,14 @@
+# Prueft die Markdown-Doku in doc/ auf Prompt-Injection (zentraler Workflow aus jlolling/check-md-doc).
+name: Doku-Pruefung
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  doku:
+    uses: jlolling/check-md-doc/.github/workflows/doku-pruefung.yml@master
