@@ -57,6 +57,14 @@
     		 listColumns = metadata.getListColumns();
 		 }
 	 }
+	 // a schema can have one Dynamic column, its columns are known only at run time
+	 int dynamicColumnIndex = -1;
+	 for (int i = 0; i < listColumns.size(); i++) {
+		 if ("id_Dynamic".equals(listColumns.get(i).getTalendType())) {
+			 dynamicColumnIndex = i;
+			 break;
+		 }
+	 }
     List<Map<String, String>> formatList = (List<Map<String,String>>) ElementParameterParser.getObjectValue(node, "__COLUMN_CONFIG__");
     Map<Integer, String> formatMap = new HashMap<Integer, String>();
 	 columnIndex = 0;
@@ -142,7 +150,10 @@
         	String talendType = mc.getTalendType().substring(3);
         	Integer precision = mc.getPrecision();
         	String label = mc.getLabel();
-	    	if (columnFormat == null || columnFormat.trim().isEmpty()) {
+        	if (columnIndex == dynamicColumnIndex) {
+        		// the pattern of a Dynamic column is a date pattern and the precision has no meaning for all its columns
+        		precision = null;
+        	} else if (columnFormat == null || columnFormat.trim().isEmpty()) {
            		columnFormat = mc.getPattern();
         	} %>
     // columnIndex: <%=columnIndex%>, name: <%=label%>, format: <%=columnFormat%>, talendType: <%=talendType%>
@@ -173,6 +184,10 @@
     <%=cid%>.setWriteNullValues(<%=allowWriteNull%>);
     <%=cid%>.setWriteZeroDateAsNull(<%=writeZeroDateAsNull%>);
     <%=cid%>.setForbidWritingInProtectedCells(<%=forbidWritingInLockedCells%>);
+<%  if (dynamicColumnIndex >= 0) { %>
+    // Dynamic column: its columns replace it with the first record
+    <%=cid%>.setDynamicColumn(<%=dynamicColumnIndex%>, <%=listColumns.size()%>);
+<%  } %>
     // configure auto size columns and group rows by and comments
 <%  List<Map<String, String>> columnConfigList = (List<Map<String,String>>) ElementParameterParser.getObjectValue(node, "__COLUMN_CONFIG__");
 	columnIndex = 0;
@@ -214,6 +229,10 @@
     header_<%=cid%>[<%=columnIndex%>] = <%=header%>;
 <%          columnIndex++;
             } %>
+<%  if (dynamicColumnIndex >= 0) { %>
+    // the names of the Dynamic columns are known with the first record, the header is written then
+    <%=cid%>.setDynamicSchemaHeader(header_<%=cid%>);
+<%  } else { %>
     // write header
     try {
 <%  if (writeColumns) { %>
@@ -226,6 +245,7 @@
 		globalMap.put("<%=cid%>_ERROR_MESSAGE", "Error in header:" + e.getMessage());
     	throw e;
     }
+<%  } // dynamicColumnIndex %>
 <%      } else { %>
 	// no schema defined!
 <%      } %>

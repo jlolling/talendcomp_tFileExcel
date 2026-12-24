@@ -2,7 +2,7 @@
 
 Unpivots (normalizes) the rows read by a [tFileExcelSheetInput](tFileExcelSheetInput.md): each value of a column range becomes an own record together with its column header. Part of the [tFileExcel suite](tFileExcel.md).
 
-> **Applies to:** component version 15.1 (`pom.xml`), code state December 2026.
+> **Applies to:** component version 16.0 (`pom.xml`), code state December 2026.
 > The column *Input* of the tables is explained in [Parameter input kinds](tFileExcel.md#parameter-input-kinds).
 
 ## How it works

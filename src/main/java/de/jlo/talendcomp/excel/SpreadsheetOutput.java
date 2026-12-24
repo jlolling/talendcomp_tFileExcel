@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -84,6 +85,7 @@ public class SpreadsheetOutput extends SpreadsheetFile {
 	private boolean writeZeroDateAsNull = true;
 	private boolean forbidWritingInProtectedCells = false;
 	private int templateRowIndexForStyles = -1;
+	private Object[] dynamicSchemaHeader = null;
 	
 	public void resetCache() {
 		if (workbook == null) {
@@ -124,6 +126,13 @@ public class SpreadsheetOutput extends SpreadsheetFile {
 	}
 
 	public void writeColumn(Object[] dataset) throws Exception {
+		if (dynamicColumnLayout != null) {
+			dataset = expandDynamicColumn(dataset, true);
+		}
+		writeColumnValues(dataset);
+	}
+
+	private void writeColumnValues(Object[] dataset) throws Exception {
 		if (sheet == null) {
 			throw new IOException("Sheet is not initialized!");
 		}
@@ -201,6 +210,85 @@ public class SpreadsheetOutput extends SpreadsheetFile {
 	 * @throws Exception
 	 */
 	public void writeRow(Object[] record) throws Exception {
+		if (dynamicColumnLayout != null) {
+			record = expandDynamicColumn(record, false);
+		}
+		writeRowValues(record);
+	}
+
+	/**
+	 * Sets the header of a schema with a Dynamic column. The header can only be written with the first record,
+	 * because the names of the Dynamic columns are known only then. Without any record no header is written.
+	 * @param schemaHeader header values in schema order, the value of the Dynamic column is not used
+	 */
+	public void setDynamicSchemaHeader(Object[] schemaHeader) {
+		this.dynamicSchemaHeader = schemaHeader;
+	}
+
+	/**
+	 * Replaces the Dynamic value of the record by its column values. With the first record the number of
+	 * Dynamic columns is set, the column configuration is mapped to the data columns and the header is written.
+	 * @param schemaValues values in schema order
+	 * @param writeInColumns true if the records are written as columns
+	 * @return values in data column order
+	 */
+	private Object[] expandDynamicColumn(Object[] schemaValues, boolean writeInColumns) throws Exception {
+		routines.system.Dynamic dynamic = dynamicColumnLayout.getDynamic(schemaValues);
+		if (dynamicColumnLayout.isInitialized() == false) {
+			if (dynamic == null) {
+				throw new Exception("The Dynamic column of the first record is null: its columns are unknown.");
+			}
+			checkDynamicColumnWithoutIndividualPositions();
+			dynamicColumnLayout.setDynamicColumnCount(dynamic.getColumnCount());
+			mapColumnConfigToDataColumns();
+			if (dynamicSchemaHeader != null) {
+				Object[] header = dynamicColumnLayout.expandHeader(dynamicSchemaHeader, dynamic);
+				dynamicSchemaHeader = null;
+				if (writeInColumns) {
+					writeColumnValues(header);
+				} else {
+					writeRowValues(header);
+				}
+			}
+		} else if (dynamic != null && dynamic.getColumnCount() != dynamicColumnLayout.getDynamicColumnCount()) {
+			throw new Exception("The Dynamic column has " + dynamic.getColumnCount() + " columns but in the first record it had " + dynamicColumnLayout.getDynamicColumnCount() + " columns.");
+		}
+		return dynamicColumnLayout.expandValues(schemaValues);
+	}
+
+	/**
+	 * The column configuration is set by schema column index. With a Dynamic column the schema columns after it
+	 * move to other data columns and the configuration of the Dynamic column applies to all its columns.
+	 */
+	private void mapColumnConfigToDataColumns() {
+		List<Integer> list = dynamicColumnLayout.toDataColumnIndexes(autoSizeColumns);
+		autoSizeColumns.clear();
+		autoSizeColumns.addAll(list);
+		list = dynamicColumnLayout.toDataColumnIndexes(listColumnsToWriteComment);
+		listColumnsToWriteComment.clear();
+		listColumnsToWriteComment.addAll(list);
+		list = dynamicColumnLayout.toDataColumnIndexes(listColumnsToWriteHyperlink);
+		listColumnsToWriteHyperlink.clear();
+		listColumnsToWriteHyperlink.addAll(list);
+		Map<Integer, Short> formats = new HashMap<Integer, Short>();
+		for (Map.Entry<Integer, Short> entry : cellFormatMap.entrySet()) {
+			for (Integer dataColumnIndex : dynamicColumnLayout.toDataColumnIndexes(Collections.singletonList(entry.getKey()))) {
+				formats.put(dataColumnIndex, entry.getValue());
+			}
+		}
+		cellFormatMap.clear();
+		cellFormatMap.putAll(formats);
+		Map<Integer, GroupInfo> groups = new HashMap<Integer, GroupInfo>();
+		for (Map.Entry<Integer, GroupInfo> entry : groupInfoMap.entrySet()) {
+			for (Integer dataColumnIndex : dynamicColumnLayout.toDataColumnIndexes(Collections.singletonList(entry.getKey()))) {
+				groups.put(dataColumnIndex, new GroupInfo());
+			}
+		}
+		groupInfoMap.clear();
+		groupInfoMap.putAll(groups);
+	}
+
+	private void writeRowValues(Object[] record) throws Exception {
 		dataRowCount = record.length;
 		if (sheet == null) {
 			throw new IOException("Sheet is not initialized!");
