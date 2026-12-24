@@ -2,7 +2,7 @@
 
 Talend components to read and write Excel workbooks (XLS and XLSX) with Apache POI: sheets row by row, single cells, named cells, formulas, comments, hyperlinks, styles, conditional formats, data validations and Excel tables.
 
-> **Applies to:** component version 15.0 (`pom.xml`), code state December 2026.
+> **Applies to:** component version 15.1 (`pom.xml`), code state December 2026.
 
 ## Contents
 
@@ -46,7 +46,7 @@ A workbook that is only read does not need tFileExcelWorkbookSave.
 
 ## Installation
 
-- Since version 14.0 the components are built for **Java 17** and use **Apache POI 5.2.3**. They need a Studio and job runtime with Java 17, for example Talend 8 or [Talaxie](https://talaxie.github.io/).
+- Since version 14.0 the components are built for **Java 17** and use **Apache POI** (since 15.1 version 5.5.1, before 5.2.3). They need a Studio and job runtime with Java 17, for example Talend 8 or [Talaxie](https://talaxie.github.io/).
 - Download the release from <https://github.com/jlolling/talendcomp_tFileExcel/releases> (or build with `mvn install`) and copy all component folders into the user component folder of your Studio. How to set it up is described on the [help page for custom components](https://jan-lolling.de/).
 - **Only tFileExcelWorkbookOpen contains the libraries** (POI and its dependencies). The other components use them through it, so every job needs a tFileExcelWorkbookOpen.
 - These components usually do not work together with the built-in Talend Excel components in the same job, because those bring older POI libraries. Use either the built-in components or this suite in a job.

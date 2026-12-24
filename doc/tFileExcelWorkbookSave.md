@@ -2,7 +2,7 @@
 
 Writes a workbook of the [tFileExcel suite](tFileExcel.md) into a file, optionally encrypted.
 
-> **Applies to:** component version 15.0 (`pom.xml`), code state December 2026.
+> **Applies to:** component version 15.1 (`pom.xml`), code state December 2026.
 > The column *Input* of the tables is explained in [Parameter input kinds](tFileExcel.md#parameter-input-kinds).
 
 ## How it works
