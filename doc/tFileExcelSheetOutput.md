@@ -2,7 +2,7 @@
 
 Writes the incoming flow row by row (or column by column) into a sheet of a workbook of the [tFileExcel suite](tFileExcel.md). It can create sheets as copies of a template sheet and reuse the styles, conditional formats, data validations and Excel tables of the template.
 
-> **Applies to:** component version 15.1 (`pom.xml`), code state December 2026.
+> **Applies to:** component version 16.0 (`pom.xml`), code state December 2026.
 > The column *Input* of the tables is explained in [Parameter input kinds](tFileExcel.md#parameter-input-kinds).
 
 ## Contents
@@ -11,11 +11,12 @@ Writes the incoming flow row by row (or column by column) into a sheet of a work
 2. [Basic settings](#basic-settings)
 3. [Advanced settings](#advanced-settings)
 4. [Values, formats and formulas](#values-formats-and-formulas)
-5. [Reusing a template](#reusing-a-template)
-6. [Return values](#return-values)
-7. [Scenarios](#scenarios)
-8. [Known limitations](#known-limitations)
-9. [Troubleshooting](#troubleshooting)
+5. [Dynamic column](#dynamic-column)
+6. [Reusing a template](#reusing-a-template)
+7. [Return values](#return-values)
+8. [Scenarios](#scenarios)
+9. [Known limitations](#known-limitations)
+10. [Troubleshooting](#troubleshooting)
 
 ## How it works
 
@@ -109,6 +110,22 @@ Use the English (internal) Excel format codes:
 ```
 
 ![Write formulas with {row}](testdata.png)
+
+## Dynamic column
+
+Since 16.0 the schema can contain one column of the type *Dynamic*, for example from a database input component with a Dynamic column. Its columns are written in place of the Dynamic column; the schema columns after it move to the right.
+
+Schema `id`, `attributes` (Dynamic with the columns `color`, `weight`), `amount` gives the sheet columns:
+
+| A | B | C | D |
+|---|---|---|---|
+| id | color | weight | amount |
+
+- The number and the names of the Dynamic columns are taken from the first record. All following records must have the same number of Dynamic columns, otherwise the job stops with `The Dynamic column has ... columns but in the first record it had ... columns.` A Dynamic value `null` in a later record gives empty cells.
+- *Include header*: the header row is written together with the first record. It contains the names of the Dynamic columns; the *Header name* of the column configuration applies to the other columns only. Without any record no header row is written.
+- The column configuration of the Dynamic column (*Date or number format*, *Auto size*, *Group rows by*, *Comment*, *Hyperlink*) applies to all of its columns. The date pattern of the Dynamic column in the schema is not used as format, because it would also apply to number columns. The configuration of the other columns moves with them.
+- The cell type follows the Java type of each value, see [Values, formats and formulas](#values-formats-and-formulas).
+- *Exchange rows/columns* works the same way: the Dynamic columns become rows.
 
 ## Reusing a template
 
@@ -221,6 +238,7 @@ tRowGenerator delivers the values, tMap builds the formulas `"=A{row}*2"` and `"
 - Column ranges in *Group columns* must span at least three columns.
 - The memory saving mode does not support: *Create sheet as copy*, *Remove rows below the last written row*, *Reuse conditional formats*, *Extend cell range for written tables*, *Extend data validations*, and writing into rows that were already flushed.
 - Formulas must use English function names and `,` as separator.
+- Only one Dynamic column per schema. It cannot be combined with *Use individual column positions* (the job stops with `Individual column positions cannot be used together with a Dynamic column in the schema.`).
 
 ## Troubleshooting
 
@@ -233,3 +251,5 @@ tRowGenerator delivers the values, tMap builds the formulas `"=A{row}*2"` and `"
 | Format of a column is ignored | *Reuse existing style* is on; then the template style wins. |
 | Old data below the new rows | Use *Remove rows below the last written row*. |
 | `... cannot work ... memory saving mode` | The function is not possible in memory saving mode. Switch it off in tFileExcelWorkbookOpen. |
+| `The Dynamic column of the first record is null: its columns are unknown.` | The first record must carry the Dynamic value, its column names are taken from it. |
+| `The Dynamic column has ... columns but in the first record it had ... columns.` | All records must have the same Dynamic columns. Write records with different columns into different sheets. |

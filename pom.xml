@@ -4,7 +4,7 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>de.jlo.talendcomp</groupId>
 	<artifactId>jlo-talendcomp-excel</artifactId>
-	<version>15.1</version>
+	<version>16.0</version>
 	<name>Talend Excel Components</name>
 	<organization>
 		<name>Jan Lolling</name>
@@ -50,6 +50,17 @@
 				<version>3.13.0</version>
 				<configuration>
 					<release>17</release>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<version>3.4.2</version>
+				<configuration>
+					<!-- routines.system.* are copies of the Talend classes, only to compile and test against; the job brings its own -->
+					<excludes>
+						<exclude>routines/**</exclude>
+					</excludes>
 				</configuration>
 			</plugin>
 			<plugin>

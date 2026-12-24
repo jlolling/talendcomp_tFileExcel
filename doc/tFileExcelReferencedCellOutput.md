@@ -2,7 +2,7 @@
 
 Writes single cells of a workbook of the [tFileExcel suite](tFileExcel.md). Every incoming record addresses one cell and contains its value and optionally a comment.
 
-> **Applies to:** component version 15.1 (`pom.xml`), code state December 2026.
+> **Applies to:** component version 16.0 (`pom.xml`), code state December 2026.
 > The column *Input* of the tables is explained in [Parameter input kinds](tFileExcel.md#parameter-input-kinds).
 
 ## How it works

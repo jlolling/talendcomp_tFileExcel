@@ -83,6 +83,7 @@ public class SpreadsheetFile {
 	protected int columnStartIndex = 0;
 	protected boolean individualColumnMappingUsed = false;
 	protected Map<Integer, Integer> columnIndexes = new HashMap<Integer, Integer>();
+	protected DynamicColumnLayout dynamicColumnLayout = null;
 	protected int rowStartIndex = 0;
 	protected int sheetLastRowIndex = 0;
 	private static boolean functionsRegistered = false;
@@ -192,6 +193,27 @@ public class SpreadsheetFile {
 		if (sheetColumnIndex != null) {
 			columnIndexes.put(schemaColumnIndex, sheetColumnIndex);
 			individualColumnMappingUsed = true;
+		}
+	}
+
+	/**
+	 * Declares the Dynamic column of the schema. Its columns are known only at run time
+	 * and take the place of the Dynamic column; the schema columns after it are shifted.
+	 * Individual column positions cannot be used together with a Dynamic column.
+	 * @param dynamicSchemaColumnIndex index of the Dynamic column in the schema
+	 * @param schemaColumnCount number of schema columns including the Dynamic column
+	 */
+	public void setDynamicColumn(int dynamicSchemaColumnIndex, int schemaColumnCount) {
+		dynamicColumnLayout = new DynamicColumnLayout(dynamicSchemaColumnIndex, schemaColumnCount);
+	}
+
+	public DynamicColumnLayout getDynamicColumnLayout() {
+		return dynamicColumnLayout;
+	}
+
+	protected void checkDynamicColumnWithoutIndividualPositions() throws Exception {
+		if (dynamicColumnLayout != null && individualColumnMappingUsed) {
+			throw new Exception("Individual column positions cannot be used together with a Dynamic column in the schema.");
 		}
 	}
 

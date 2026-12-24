@@ -113,7 +113,7 @@ public class TestSheetOutputGenerated {
 	/**
 	 * The row class as Studio generates it (rowXStruct).
 	 */
-	private static String rowStruct(String connName, FakeMetadataTable table) {
+	static String rowStruct(String connName, FakeMetadataTable table) {
 		StringBuilder sb = new StringBuilder("public static class " + connName + "Struct {\n");
 		for (IMetadataColumn col : table.getListColumns()) {
 			sb.append("  public ").append(JavaTypesManager.getTypeToGenerate(col.getTalendType(), col.isNullable()))
@@ -122,7 +122,7 @@ public class TestSheetOutputGenerated {
 		return sb.append("}\n").toString();
 	}
 
-	private static String withLineNumbers(String source) {
+	static String withLineNumbers(String source) {
 		StringBuilder sb = new StringBuilder();
 		String[] lines = source.split("\n");
 		for (int i = 0; i < lines.length; i++) {
