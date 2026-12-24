@@ -174,6 +174,12 @@ public class SpreadsheetOutput extends SpreadsheetFile {
 		writeRow(oneRow);
 	}
 
+	/**
+	 * Writes the values of a Dynamic column. With first row is header, the first call
+	 * writes the column names as header row before the values of this record.
+	 * @param dynamicValues
+	 * @throws Exception
+	 */
 	public void writeRow(routines.system.Dynamic dynamicValues) throws Exception {
 		if (firstRowIsHeader && isDataRow(currentRecordIndex) == false) {
 			Object[] headerRow = new Object[dynamicValues.getColumnCount()];
@@ -181,13 +187,12 @@ public class SpreadsheetOutput extends SpreadsheetFile {
 				headerRow[c] = dynamicValues.getColumnMetadata(c).getName();
 			}
 			writeRow(headerRow);
-		} else {
-			Object[] dataRow = new Object[dynamicValues.getColumnCount()];
-			for (int c = 0; c < dataRow.length; c++) {
-				dataRow[c] = dynamicValues.getColumnValue(c);
-			}
-			writeRow(dataRow);
 		}
+		Object[] dataRow = new Object[dynamicValues.getColumnCount()];
+		for (int c = 0; c < dataRow.length; c++) {
+			dataRow[c] = dynamicValues.getColumnValue(c);
+		}
+		writeRow(dataRow);
 	}
 	
 	/**
