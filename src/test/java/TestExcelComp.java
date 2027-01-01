@@ -237,16 +237,16 @@ public class TestExcelComp {
 
 	public static void testNamedCells() throws Exception {
 		SpreadsheetOutput e = new SpreadsheetOutput();
-		e.setInputFile("/Volumes/Data/Talend/testdata/excel/named_cells_example.xlsx", true);
+		e.setInputFile("/Users/jlolling/development/testdata/excel/named_cells_example.xlsx", true);
 		e.initializeWorkbook();
 		String name = "name_xfd";
 		if (e.writeNamedCellValue(name, 1234) == false) {
 			throw new Exception("cell " + name + " cannot be found");
 		}
-		e.setOutputFile("/Volumes/Data/Talend/testdata/excel/named_cells_example_result.xlsx");
+		e.setOutputFile("/Users/jlolling/development/testdata/excel/named_cells_example_result.xlsx");
 		e.writeWorkbook();
 		SpreadsheetNamedCellInput input = new SpreadsheetNamedCellInput();
-		input.setInputFile("/Volumes/Data/Talend/testdata/excel/named_cells_example_result.xlsx", true);
+		input.setInputFile("/Users/jlolling/development/testdata/excel/named_cells_example_result.xlsx", true);
 		input.initializeWorkbook();
 		input.retrieveNamedCellCount();
 		System.out.println("Number of names: " + input.getNumberOfNamedCells());
