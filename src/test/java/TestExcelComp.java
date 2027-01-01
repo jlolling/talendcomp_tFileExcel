@@ -138,7 +138,7 @@ public class TestExcelComp {
 	public static void test1() throws ParseException {
 		SpreadsheetInput e = new SpreadsheetInput();
 		try {
-			e.setInputFile("/var/testdata/test/excel/excel_output_file.xls", true);
+			e.setInputFile("/Users/jlolling/development/testdata/test/excel/excel_output_file.xls", true);
 			e.initializeWorkbook();
 			e.useSheet(0, false);
 			e.setRowStartIndex(1);
@@ -199,7 +199,7 @@ public class TestExcelComp {
 			}
 			out.writeRow(row);
 		}
-		out.setOutputFile("/var/testdata/excel/smallfile.xls");
+		out.setOutputFile("/Users/jlolling/development/testdata/excel/smallfile.xls");
 		out.writeWorkbook();
 	}
 	
@@ -213,7 +213,7 @@ public class TestExcelComp {
 
 	public static void testXLSDecrypted() throws Exception {
 		SpreadsheetInput e = new SpreadsheetInput();
-		e.setInputFile("/private/var/testdata/excel/encrypted.xls", true);
+		e.setInputFile("/Users/jlolling/development/testdata/excel/encrypted.xls", true);
 		e.setPassword("lolli");
 		e.initializeWorkbook();
 		e.useSheet(0, false);
@@ -225,7 +225,7 @@ public class TestExcelComp {
 
 	public static void testXLSXDecrypted() throws Exception {
 		SpreadsheetInput e = new SpreadsheetInput();
-		e.setInputFile("/private/var/testdata/excel/encrypted.xlsx", true);
+		e.setInputFile("/Users/jlolling/development/testdata/excel/encrypted.xlsx", true);
 		e.setPassword("lolli");
 		e.initializeWorkbook();
 		e.useSheet(0, false);
@@ -264,7 +264,7 @@ public class TestExcelComp {
 	public static void testIfErrorFunction() throws Exception {
 		SpreadsheetInput e = new SpreadsheetInput();
 		SpreadsheetInput.registerFunction("IFERROR", "org.apache.poi.ss.formula.atp.IfError");
-		e.setInputFile("/private/var/testdata/excel/irerror_test.xlsx", true);
+		e.setInputFile("/Users/jlolling/development/testdata/excel/irerror_test.xlsx", true);
 		e.initializeWorkbook();
 		e.useSheet(0, false);
 		e.setRowStartIndex(0);
@@ -275,7 +275,7 @@ public class TestExcelComp {
 
 	public static void testReferencedCells() throws Exception {
 		SpreadsheetReferencedCellInput e = new SpreadsheetReferencedCellInput();
-		e.setInputFile("/private/var/testdata/excel/excel_sample_with_comments.xlsx", true);
+		e.setInputFile("/Users/jlolling/development/testdata/excel/excel_sample_with_comments.xlsx", true);
 		e.initializeWorkbook();
 		if (e.readNextCell("Sheet1!B4", null, null, null)) {
 			Cell cell = e.getCurrentCell();

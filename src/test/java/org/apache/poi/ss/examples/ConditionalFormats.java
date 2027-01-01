@@ -75,7 +75,7 @@ public class ConditionalFormats {
         shadeBands(wb.createSheet("Shade Bands"));
 
         // Write the output to a file
-        String file = "/var/testdata/excel/cf-poi.xls";
+        String file = "/Users/jlolling/development/testdata/excel/cf-poi.xls";
         if(wb instanceof XSSFWorkbook) file += "x";
         FileOutputStream out = new FileOutputStream(file);
         wb.write(out);
@@ -368,7 +368,7 @@ public class ConditionalFormats {
     }
     
     static void fillTemplate() {
-    	File ft = new File("/var/testdata/excel/cf-template.xlsx");
+    	File ft = new File("/Users/jlolling/development/testdata/excel/cf-template.xlsx");
     	try {
 			Workbook workbook = new XSSFWorkbook(new FileInputStream(ft));
 			Sheet sheet = workbook.cloneSheet(0);
@@ -413,7 +413,7 @@ public class ConditionalFormats {
 					scf.addConditionalFormatting(regions, cf.getRule(i));
 				}
 			}
-			workbook.write(new FileOutputStream("/var/testdata/cf-result.xlsx"));
+			workbook.write(new FileOutputStream("/Users/jlolling/development/testdata/cf-result.xlsx"));
 		} catch (FileNotFoundException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -443,11 +443,11 @@ public class ConditionalFormats {
     }
     
     private static void testStyleCopyAndCF() {
-    	File ft = new File("/var/testdata/excel/cf-template.xlsx");
+    	File ft = new File("/Users/jlolling/development/testdata/excel/cf-template.xlsx");
     	try {
 			Workbook workbook = new XSSFWorkbook(new FileInputStream(ft));
 	    	SpreadsheetOutput so = new SpreadsheetOutput();
-	    	so.setOutputFile("/var/testdata/excel/cf-result.xlsx");
+	    	so.setOutputFile("/Users/jlolling/development/testdata/excel/cf-result.xlsx");
 	    	so.setWorkbook(workbook);
 	    	so.createCopy(0, "Jan");
 	    	so.resetCache();
